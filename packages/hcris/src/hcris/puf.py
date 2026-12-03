@@ -98,7 +98,9 @@ def find_puf_url(year: int, catalog_url: str = CMS_CATALOG_URL) -> str:
 def _puf_url_from_catalog(catalog: Mapping, year: int) -> str:
     suffix = f"CostReport_{year}_Final.csv"
     for dataset in catalog.get("dataset", ()):
-        if dataset.get("title") != PUF_TITLE:
+        # The catalog lists each year as its own dataset, titled
+        # "Hospital Provider Cost Report : 2023-12-06".
+        if not (dataset.get("title") or "").startswith(PUF_TITLE):
             continue
         for distribution in dataset.get("distribution", ()):
             url = distribution.get("downloadURL") or ""
@@ -149,7 +151,7 @@ def compare_to_puf(
 
     Reports are joined on ``rpt_rec_num``. Joining on provider and period would
     pair different versions of a reprocessed report, whose values can differ.
-    Numbers must match to the cent and text must match after trimming; a cell
+    Numbers must match exactly and text must match after trimming; a cell
     that is empty on both sides is neither a match nor a difference.
     """
     if columns is None:
@@ -170,7 +172,7 @@ def compare_to_puf(
         if pd.api.types.is_numeric_dtype(ours):
             ours = ours.astype("float64")
             theirs = pd.to_numeric(theirs, errors="coerce").astype("float64")
-            same = (ours - theirs).abs() < 0.005
+            same = ours == theirs
         else:
             ours = ours.astype("string").str.strip()
             theirs = theirs.astype("string").str.strip()

@@ -82,6 +82,14 @@ def test_differences_and_one_sided_values_are_reported() -> None:
     assert result.differences.iloc[0][["hcris", "puf"]].tolist() == [100.0, 101.0]
 
 
+def test_numbers_must_match_exactly() -> None:
+    """A ratio that is off in the sixth decimal place is a difference."""
+    wide = _wide([(1, "010001", "2023-09-30", 0.254981, "ALPHA GENERAL")])
+    puf = _puf([(1, "010001", "09/30/2023", "0.254982", "ALPHA GENERAL")])
+    result = compare_to_puf(wide, puf, COLUMNS)
+    assert result.summary.set_index("variable").loc["total_beds", "differ"] == 1
+
+
 def test_unmatched_reports_are_counted_separately_not_compared() -> None:
     """Report 2 was reprocessed: CMS's file still has it as record 9 with an older value."""
     wide = _wide(
@@ -118,10 +126,16 @@ def test_catalog_lookup_picks_the_csv_for_the_year() -> None:
                 "distribution": [{"downloadURL": "https://x.example/CostReport_2023_Final.csv"}],
             },
             {
-                "title": "Hospital Provider Cost Report",
+                "title": "Hospital Provider Cost Report : 2022-12-06",
                 "distribution": [
-                    {"accessURL": "https://data.example/api"},
+                    {"accessURL": "https://data.example/api/2022"},
                     {"downloadURL": "https://data.example/abc/CostReport_2022_Final.csv"},
+                ],
+            },
+            {
+                "title": "Hospital Provider Cost Report : 2023-12-06",
+                "distribution": [
+                    {"accessURL": "https://data.example/api/2023"},
                     {"downloadURL": "https://data.example/def/CostReport_2023_Final.csv"},
                 ],
             },

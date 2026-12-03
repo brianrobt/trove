@@ -267,7 +267,7 @@ wheels = [
 
 [[package]]
 name = "hcris"
-version = "0.4.0"
+version = "0.3.0"
 source = { editable = "packages/hcris" }
 dependencies = [
     { name = "pandas" },
